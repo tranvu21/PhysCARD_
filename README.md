@@ -6,18 +6,11 @@ electrophysiology (EP) simulation** on patient-specific, scarred biventricular m
 
 ## Overview
 
-Cardiac digital twins need EP simulations that are both faithful and fast, but numerical solvers take tens of
-minutes per heartbeat, and neural surrogates tend to drift over long autoregressive rollouts.
-PhysCARD addresses this by building the **reaction–diffusion structure of the monodomain equation into the
-network itself**, rather than adding physics only as a loss term. Following operator splitting, it advances
-each 1 ms frame with two modules:
-
-- a **rest-anchored reaction module** for cellular kinetics, which keeps the resting state a fixed point;
-- a **physics-encoded conductance diffusion module** for tissue propagation, whose conductances are symmetric,
-  non-negative, zero across scar and row-capped, so that the update conserves charge.
-
-A **three-stage learning strategy** pretrains the reaction on single-cell dynamics, trains the diffusion with
-a physics teacher on the model's own rollout states, and finally fine-tunes both modules together.
+PhysCARD predicts how the electrical wave travels through a patient's heart and how the tissue recovers,
+frame by frame over a full heartbeat. Instead of learning these dynamics as a black box, it **builds the
+physics of cardiac tissue into the network**: a **reaction module** models how each cell excites and recovers,
+and a **diffusion module** models how current spreads between neighbouring cells and stops at scar. This
+structure keeps long simulations stable while running **more than 100× faster** than a conventional solver.
 
 ### Framework
 
@@ -67,13 +60,11 @@ reduces the repolarization-time and APD errors of PI-GNN by 86%.
 
 ### Electrophysiology fidelity
 
-<p align="center"><img src="assets/fig_ep_fidelity.png" width="100%" alt="Local activation time and repolarization time maps"></p>
+<p align="center"><img src="assets/fig_LAT_RT_prediction.png" width="100%" alt="Local activation time and repolarization time maps"></p>
 
-(a) Local activation time (LAT) and repolarization time (RT) maps on an unseen trajectory, with error maps.
-(b) Predicted versus ground-truth LAT and RT over the 20 test trajectories. PhysCARD follows the identity line
-for both markers, with a total-activation-time error of 2.2 ms and a LAT-map correlation of ρ = 0.999.
-The activation errors of MeshGraphNet and PI-GNN grow with distance from the stimulus, and both show spurious
-re-excitation in 39% and 32% of the nodes, which never happens in the ground truth.
+PhysCARD reproduces the local activation time (LAT) and repolarization time (RT) maps of an unseen patient (a),
+and its predictions stay on the identity line for both markers over the 20 test trajectories (b), with a
+LAT-map correlation of ρ = 0.999 and no spurious re-excitation.
 
 ### Cross-resolution scalability and efficiency
 
@@ -89,18 +80,3 @@ Runtime per 1 ms frame, with openCARP using its GPU linear solver and PhysCARD o
 ## Code availability
 
 The source code, trained checkpoints and evaluation scripts will be released upon acceptance.
-
-## Citation
-
-If you find this work useful, please cite:
-
-```bibtex
-@article{tran2026physcard,
-  title   = {PhysCARD: Physics-Grounded Reaction-Diffusion Learning for Long-Horizon Electrophysiology
-             Simulation in Cardiac Digital Twins},
-  author  = {Tran, Anh Vu and others},
-  journal = {Medical Image Analysis},
-  year    = {2026},
-  note    = {Under review}
-}
-```
