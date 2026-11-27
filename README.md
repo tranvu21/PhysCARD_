@@ -36,6 +36,15 @@ a physics teacher on the model's own rollout states, and finally fine-tunes both
 
 ## Results
 
+### 3D qualitative results
+
+<p align="center"><img src="assets/fig_3D_qualitative.gif" width="100%" alt="3D rollout of PhysCARD and baselines on an unseen patient"></p>
+
+Free rollout over a full heartbeat on an unseen patient heart with scar. Top: predicted transmembrane
+potential $V_m$; bottom: absolute error against the openCARP ground truth, for PhyMPGN, MeshGraphNet, PI-GNN
+and PhysCARD. The error of PhysCARD stays confined to thin bands at the activation and repolarization fronts,
+whereas the baselines drift during repolarization and MeshGraphNet and PI-GNN repolarize in fragmented patches.
+
 ### Comparison with neural surrogates
 
 Unseen patients of the in-distribution test set (20 trajectories at 1000 and 800 µm). Rollout: autoregressive
@@ -55,14 +64,6 @@ in the paper.
 All graph-based methods reach sub-millivolt one-step errors, yet their rollout errors differ by a factor
 of up to five: small one-step errors accumulate over hundreds of steps. PhysCARD keeps its rollout error low and
 reduces the repolarization-time and APD errors of PI-GNN by 86%.
-
-### Rollout on an unseen patient
-
-<p align="center"><img src="assets/rollout_comparison.gif" width="90%" alt="Rollout comparison of PhysCARD and baselines"></p>
-
-Predicted transmembrane potential $V_m$ and absolute error over the heartbeat, for PhysCARD, PhyMPGN,
-MeshGraphNet and PI-GNN. The errors of PhysCARD stay confined to thin bands at the activation and
-repolarization fronts, whereas MeshGraphNet and PI-GNN repolarize in fragmented patches.
 
 ### Electrophysiology fidelity
 
